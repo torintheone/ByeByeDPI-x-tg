@@ -303,4 +303,35 @@
     <string name="search_keep_desc">how many best strategies are seeds and pass to the next generation</string>
     <string name="search_time_title">Time limit, minutes</string>
     <string name="search_time_desc">the search stops and keeps what it found</string>
+
+    <!-- Strategy watchdog -->
+    <string name="watchdog_title">Strategy watchdog</string>
+    <string name="watchdog_summary">Check the bypass and switch the strategy if it stops working</string>
+    <string name="watchdog_enabled">Enable watchdog</string>
+    <string name="watchdog_enabled_desc">While ByeDPI runs and the screen is on, checks a control site and switches to the next pool command after failures</string>
+    <string name="watchdog_interval">Check interval, seconds</string>
+    <string name="watchdog_interval_desc">15 to 3600</string>
+    <string name="watchdog_threshold">Failures before switching</string>
+    <string name="watchdog_threshold_desc">in a row; after a network change one is enough</string>
+    <string name="watchdog_pause">Pause after switching, seconds</string>
+    <string name="watchdog_pause_desc">no checks while the service restarts</string>
+    <string name="watchdog_domain">Control URL</string>
+    <string name="watchdog_domain_desc">a blocked site via ByeDPI; response must be larger than 20 KB</string>
+    <string name="watchdog_direct">Network check URL</string>
+    <string name="watchdog_direct_desc">unblocked, direct; if it fails there is no network and nothing is switched</string>
+    <string name="watchdog_pool">Command pool</string>
+    <string name="watchdog_pool_desc">Own commands: %1$d. One per line, in order of use</string>
+    <string name="watchdog_pool_pinned">Empty — pinned history commands are used (%1$d). One per line, in order of use</string>
+    <string name="watchdog_channel">Strategy watchdog</string>
+    <string name="watchdog_alert_channel">Watchdog: strategies fail</string>
+    <string name="watchdog_strategy">Strategy: %1$s</string>
+    <string name="watchdog_ui_settings">UI editor settings</string>
+    <string name="watchdog_status_waiting">Waiting for ByeDPI to start</string>
+    <string name="watchdog_status_ok">Working, checked at %1$s</string>
+    <string name="watchdog_status_failing">Check failed: %1$d of %2$d</string>
+    <string name="watchdog_status_no_network">No network, nothing to switch</string>
+    <string name="watchdog_status_switched">Strategy switched, pausing</string>
+    <string name="watchdog_status_exhausted">No pool command works</string>
+    <string name="watchdog_exhausted_title">Strategies do not work</string>
+    <string name="watchdog_exhausted_text">All watchdog pool commands failed the check. Run the strategy search</string>
 </resources>

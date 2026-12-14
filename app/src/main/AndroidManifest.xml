@@ -114,6 +114,16 @@
                 android:value="proxy" />
         </service>
 
+        <!-- Сторож стратегий: в основном процессе, чтобы пережить перезапуск :native -->
+        <service
+            android:name=".services.WatchdogService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="strategy_watchdog" />
+        </service>
+
         <service
             android:name=".services.TestService"
             android:foregroundServiceType="dataSync"

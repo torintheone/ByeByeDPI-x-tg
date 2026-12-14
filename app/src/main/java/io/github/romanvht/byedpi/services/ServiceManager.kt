@@ -285,6 +285,7 @@ object ServiceManager {
             it.sendBroadcast(Intent(action).setPackage(it.packageName).putExtra(SENDER, sender.ordinal))
             // Карточка в шторке должна менять кнопки сразу, а не ждать следующего тика
             RuntimeNotification.sync(it)
+            WatchdogService.sync(it)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) QuickTileService.updateTile()
     }

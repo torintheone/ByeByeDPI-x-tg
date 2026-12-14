@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreference
+        android:key="byedpi_watchdog_enabled"
+        android:title="@string/watchdog_enabled"
+        android:summary="@string/watchdog_enabled_desc"
+        android:defaultValue="false"
+        app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+        android:key="byedpi_watchdog_interval"
+        android:title="@string/watchdog_interval"
+        android:inputType="number"
+        android:defaultValue="45"
+        app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+        android:key="byedpi_watchdog_threshold"
+        android:title="@string/watchdog_threshold"
+        android:inputType="number"
+        android:defaultValue="2"
+        app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+        android:key="byedpi_watchdog_pause"
+        android:title="@string/watchdog_pause"
+        android:inputType="number"
+        android:defaultValue="150"
+        app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+        android:key="byedpi_watchdog_domain"
+        android:title="@string/watchdog_domain"
+        android:inputType="textUri"
+        android:defaultValue="https://www.youtube.com/"
+        app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+        android:key="byedpi_watchdog_direct"
+        android:title="@string/watchdog_direct"
+        android:inputType="textUri"
+        android:defaultValue="https://connectivitycheck.gstatic.com/generate_204"
+        app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+        android:key="byedpi_watchdog_pool"
+        android:title="@string/watchdog_pool"
+        android:inputType="textMultiLine"
+        android:defaultValue=""
+        app:iconSpaceReserved="false" />
+
+</PreferenceScreen>

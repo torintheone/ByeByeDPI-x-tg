@@ -16,10 +16,21 @@ import java.net.Proxy
 import java.net.URL
 import kotlin.coroutines.coroutineContext
 
+/**
+ * Проверка сайтов через SOCKS byedpi. [proxyIp] = null — напрямую, без прокси
+ * (само приложение исключено из VPN, так проверяется «есть ли сеть вообще»).
+ */
 class SiteCheckUtils(
-    private val proxyIp: String,
+    private val proxyIp: String?,
     private val proxyPort: Int
 ) {
+
+    /**
+     * Один запрос к [site]. Блокировкой считается обрыв: скачано меньше Content-Length,
+     * а без Content-Length — меньше [minBytes].
+     */
+    suspend fun isReachable(site: String, timeout: Long, minBytes: Long = 0): Boolean =
+        checkSiteAccess(site, 1, timeout, minBytes) > 0
 
     suspend fun checkSitesAsync(
         sites: List<String>,
@@ -49,7 +60,8 @@ class SiteCheckUtils(
     private suspend fun checkSiteAccess(
         site: String,
         requestsCount: Int,
-        timeout: Long
+        timeout: Long,
+        minBytes: Long = 0,
     ): Int = withContext(Dispatchers.IO) {
         var responseCount = 0
 
@@ -63,7 +75,7 @@ class SiteCheckUtils(
             return@withContext 0
         }
 
-        val proxy = Proxy(Proxy.Type.SOCKS, InetSocketAddress(proxyIp, proxyPort))
+        val proxy = proxyIp?.let { Proxy(Proxy.Type.SOCKS, InetSocketAddress(it, proxyPort)) } ?: Proxy.NO_PROXY
 
         repeat(requestsCount) { attempt ->
             coroutineContext.ensureActive()
@@ -106,7 +118,8 @@ class SiteCheckUtils(
                     // Stream reading failed
                 }
 
-                if (declaredLength <= 0L || actualLength >= declaredLength) {
+                val complete = if (declaredLength <= 0L) actualLength >= minBytes else actualLength >= declaredLength
+                if (complete) {
                     Log.i("SiteChecker", "Response for $site: $responseCode, Declared: $declaredLength, Actual: $actualLength")
                     responseCount++
                 } else {

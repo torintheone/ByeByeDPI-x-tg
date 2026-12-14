@@ -136,6 +136,13 @@
             android:title="@string/autoconnect_settings"
             android:defaultValue="false" />
 
+        <Preference
+            android:key="watchdog_settings"
+            android:icon="@drawable/ic_autorenew"
+            android:title="@string/watchdog_title"
+            android:summary="@string/watchdog_summary"
+            app:fragment="io.github.romanvht.byedpi.fragments.WatchdogSettingsFragment" />
+
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory

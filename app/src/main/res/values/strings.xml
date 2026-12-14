@@ -415,4 +415,35 @@
     <string name="search_keep_desc">сколько лучших берётся затравкой и переходит в следующее поколение</string>
     <string name="search_time_title">Лимит времени, минут</string>
     <string name="search_time_desc">поиск остановится и сохранит найденное</string>
+
+    <!-- Сторож стратегий -->
+    <string name="watchdog_title">Сторож стратегий</string>
+    <string name="watchdog_summary">Проверять обход и переключать стратегию, если она перестала работать</string>
+    <string name="watchdog_enabled">Включить сторож</string>
+    <string name="watchdog_enabled_desc">Пока ByeDPI работает и экран включён, проверяет контрольный сайт и при провалах переключается на следующую команду из пула</string>
+    <string name="watchdog_interval">Интервал проверки, секунды</string>
+    <string name="watchdog_interval_desc">от 15 до 3600</string>
+    <string name="watchdog_threshold">Провалов до переключения</string>
+    <string name="watchdog_threshold_desc">подряд; после смены сети хватает одного</string>
+    <string name="watchdog_pause">Пауза после переключения, секунды</string>
+    <string name="watchdog_pause_desc">проверки не идут, пока сервис перезапускается</string>
+    <string name="watchdog_domain">Контрольный адрес</string>
+    <string name="watchdog_domain_desc">блокируемый сайт через ByeDPI; ответ должен быть больше 20 КБ</string>
+    <string name="watchdog_direct">Адрес проверки сети</string>
+    <string name="watchdog_direct_desc">незаблокированный, напрямую; не открылся — сети нет, переключения не будет</string>
+    <string name="watchdog_pool">Пул команд</string>
+    <string name="watchdog_pool_desc">Своих команд: %1$d. По одной в строке, в порядке перебора</string>
+    <string name="watchdog_pool_pinned">Пусто — берутся закреплённые команды из истории (%1$d). По одной в строке, в порядке перебора</string>
+    <string name="watchdog_channel">Сторож стратегий</string>
+    <string name="watchdog_alert_channel">Сторож: стратегии не работают</string>
+    <string name="watchdog_strategy">Стратегия: %1$s</string>
+    <string name="watchdog_ui_settings">настройки UI-редактора</string>
+    <string name="watchdog_status_waiting">Ожидание запуска ByeDPI</string>
+    <string name="watchdog_status_ok">Работает, проверено в %1$s</string>
+    <string name="watchdog_status_failing">Провал проверки: %1$d из %2$d</string>
+    <string name="watchdog_status_no_network">Нет сети, переключение не нужно</string>
+    <string name="watchdog_status_switched">Стратегия переключена, пауза</string>
+    <string name="watchdog_status_exhausted">Ни одна команда из пула не работает</string>
+    <string name="watchdog_exhausted_title">Стратегии не работают</string>
+    <string name="watchdog_exhausted_text">Все команды из пула сторожа не прошли проверку. Запустите поиск стратегий</string>
 </resources>
