@@ -31,6 +31,7 @@ import io.github.romanvht.byedpi.services.ServiceManager
 import io.github.romanvht.byedpi.services.TestService
 import io.github.romanvht.byedpi.services.appStatus
 import io.github.romanvht.byedpi.utility.HistoryUtils
+import io.github.romanvht.byedpi.utility.StrategyComposer
 import io.github.romanvht.byedpi.utility.getPreferences
 import io.github.romanvht.byedpi.utility.mode
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +69,8 @@ class TestActivity : BaseActivity() {
         strategyAdapter = StrategyResultAdapter(this,
             onApply = { command ->
                 addToHistory(command)
-            }
+            },
+            onSelectionChanged = { updateStartStopButton() }
         )
 
         strategiesRecyclerView.layoutManager = LinearLayoutManager(this)
@@ -86,7 +88,11 @@ class TestActivity : BaseActivity() {
         startStopButton.setOnClickListener {
             startStopButton.isClickable = false
 
-            if (isTesting) TestService.stop() else TestService.start(this)
+            when {
+                strategyAdapter.selectionMode -> showComposeDialog()
+                isTesting -> TestService.stop()
+                else -> TestService.start(this)
+            }
 
             startStopButton.postDelayed({ startStopButton.isClickable = true }, 1000)
         }
@@ -102,6 +108,10 @@ class TestActivity : BaseActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (strategyAdapter.selectionMode) {
+                    setSelectionMode(false)
+                    return
+                }
                 if (!isTesting && appStatus.first == AppStatus.Running) {
                     val intent = Intent(this@TestActivity, MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -119,8 +129,38 @@ class TestActivity : BaseActivity() {
         return true
     }
 
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val selecting = strategyAdapter.selectionMode
+        menu.findItem(R.id.action_compose)?.isVisible = !selecting
+        menu.findItem(R.id.action_select_best)?.isVisible = selecting
+        menu.findItem(R.id.action_compose_cancel)?.isVisible = selecting
+        menu.findItem(R.id.action_copy_log)?.isVisible = !selecting
+        menu.findItem(R.id.action_settings)?.isVisible = !selecting
+        return super.onPrepareOptionsMenu(menu)
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.action_compose -> {
+                when {
+                    isTesting -> Toast.makeText(this, R.string.test_unavailable, Toast.LENGTH_SHORT).show()
+                    strategies.none { it.isCompleted } ->
+                        Toast.makeText(this, R.string.compose_no_results, Toast.LENGTH_SHORT).show()
+                    else -> {
+                        setSelectionMode(true)
+                        Toast.makeText(this, R.string.compose_select_hint, Toast.LENGTH_SHORT).show()
+                    }
+                }
+                true
+            }
+            R.id.action_select_best -> {
+                strategyAdapter.selectBest(StrategyComposer.WARN_STRATEGIES)
+                true
+            }
+            R.id.action_compose_cancel -> {
+                setSelectionMode(false)
+                true
+            }
             R.id.action_copy_log -> {
                 copyLog()
                 true
@@ -142,8 +182,36 @@ class TestActivity : BaseActivity() {
         }
     }
 
+    private fun setSelectionMode(enabled: Boolean) {
+        strategyAdapter.setSelectionMode(enabled)
+        updateStartStopButton()
+        invalidateOptionsMenu()
+    }
+
+    private fun updateStartStopButton() {
+        startStopButton.text = when {
+            strategyAdapter.selectionMode ->
+                getString(R.string.compose_button, strategyAdapter.selectedStrategies().size)
+            isTesting -> getString(R.string.test_stop)
+            else -> getString(R.string.test_start)
+        }
+    }
+
+    private fun showComposeDialog() {
+        val selected = strategyAdapter.selectedStrategies()
+        if (selected.isEmpty()) {
+            Toast.makeText(this, R.string.compose_select_hint, Toast.LENGTH_SHORT).show()
+            return
+        }
+        StrategyComposeDialog(this, selected, appStatus.first == AppStatus.Running) { command ->
+            setSelectionMode(false)
+            addToHistory(command)
+        }.show()
+    }
+
     private fun renderState(state: TestState) {
-        startStopButton.text = getString(if (state.isRunning) R.string.test_stop else R.string.test_start)
+        if (state.isRunning && strategyAdapter.selectionMode) setSelectionMode(false)
+        updateStartStopButton()
         startStopButton.isEnabled = !state.isStopping
         if (state.isRunning) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -185,7 +253,11 @@ class TestActivity : BaseActivity() {
     private fun addToHistory(command: String) {
         if (isTesting) return
 
-        prefs.edit(commit = true) { putString("byedpi_cmd_args", command) }
+        prefs.edit(commit = true) {
+            putString("byedpi_cmd_args", command)
+            // Команда работает только в режиме командной строки: иначе ядро возьмёт UI-настройки
+            putBoolean("byedpi_enable_cmd_settings", true)
+        }
         lifecycleScope.launch(Dispatchers.IO) {
             cmdHistoryUtils.addCommand(command)
 

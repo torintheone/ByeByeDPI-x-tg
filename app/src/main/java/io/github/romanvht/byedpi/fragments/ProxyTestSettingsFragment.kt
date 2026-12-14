@@ -20,6 +20,9 @@ class ProxyTestSettingsFragment : PreferenceFragmentCompat() {
         setupNumberSummary("byedpi_proxytest_requests", R.string.proxytest_requests_desc)
         setupNumberSummary("byedpi_proxytest_limit", R.string.proxytest_limit_desc)
         setupNumberSummary("byedpi_proxytest_timeout", R.string.proxytest_timeout_desc)
+        setupNumberSummary("byedpi_compose_timeout", R.string.compose_timeout_desc)
+        setupNumberSummary("byedpi_compose_trigger", R.string.compose_trigger_desc)
+        setupNumberSummary("byedpi_compose_automode", R.string.compose_automode_desc)
 
         setEditTestPreferenceListenerInt("byedpi_proxytest_delay", 0, 10)
         setEditTestPreferenceListenerInt("byedpi_proxytest_requests", 1, 20)
@@ -61,7 +64,7 @@ class ProxyTestSettingsFragment : PreferenceFragmentCompat() {
         val pref = findPreference<EditTextPreference>(key) ?: return
 
         pref.summaryProvider = Preference.SummaryProvider<EditTextPreference> { p ->
-            val value = p.text ?: "—"
+            val value = p.text?.takeIf { it.isNotBlank() } ?: "—"
             val description = getString(descriptionResId)
             "$value - $description"
         }

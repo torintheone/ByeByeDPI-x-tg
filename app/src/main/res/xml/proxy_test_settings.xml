@@ -62,4 +62,30 @@
         app:useSimpleSummaryProvider="true"
         app:iconSpaceReserved="false" />
 
+    <PreferenceCategory
+        android:title="@string/compose_category"
+        app:iconSpaceReserved="false">
+
+        <EditTextPreference
+            android:key="byedpi_compose_timeout"
+            android:title="@string/compose_timeout_title"
+            android:inputType="numberDecimal"
+            android:defaultValue="3"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:key="byedpi_compose_trigger"
+            android:title="@string/compose_trigger_title"
+            android:inputType="text"
+            android:defaultValue="t,r,s"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:key="byedpi_compose_automode"
+            android:title="@string/compose_automode_title"
+            android:inputType="text"
+            android:defaultValue=""
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
 </PreferenceScreen>

@@ -249,4 +249,36 @@
     <string name="file_picker_unavailable">The device has no system file picker. Grant the app file access to continue.</string>
     <string name="grant_access">Grant access</string>
     <string name="storage_access_not_granted">File access was not granted</string>
+
+    <!-- Auto command composer -->
+    <string name="compose_start">Combine into one command</string>
+    <string name="compose_select_best">Select best</string>
+    <string name="compose_cancel">Cancel selection</string>
+    <string name="compose_button">Combine (%1$d)</string>
+    <string name="compose_select_hint">Select strategies to combine</string>
+    <string name="compose_no_results">No completed test results</string>
+    <string name="compose_title">Build auto command</string>
+    <string name="compose_order_hint">Row order is group order. Drag by the handle or press the arrow. The button on the right limits a strategy to a service\'s domains.</string>
+    <string name="compose_drag">Drag</string>
+    <string name="compose_move_up">Move up</string>
+    <string name="compose_target_all">All</string>
+    <string name="compose_target_youtube">YouTube</string>
+    <string name="compose_target_instagram">Instagram</string>
+    <string name="compose_score">%1$d%% · %2$d/%3$d</string>
+    <string name="compose_info">Strategies: %1$d · groups: %2$d of %3$d</string>
+    <string name="compose_warn_conflict">%1$s differs: kept %2$s, dropped %3$s</string>
+    <string name="compose_warn_strategies">More than %1$d strategies: first page loads will be slower</string>
+    <string name="compose_warn_unknown">Unknown argument: %1$s</string>
+    <string name="compose_warn_own_hosts">Group %1$d has its own -H, service domains not added</string>
+    <string name="compose_err_groups">%1$d groups, the engine supports at most %2$d. Remove some strategies</string>
+    <string name="compose_err_setting">Invalid composer setting %1$s: \"%2$s\"</string>
+    <string name="compose_err_empty">No strategies selected</string>
+    <string name="compose_apply_restart">Apply and restart</string>
+    <string name="compose_category">Auto command composer</string>
+    <string name="compose_timeout_title">Timeout -T, seconds</string>
+    <string name="compose_timeout_desc">added when strategies have no -T of their own; empty — don\'t add</string>
+    <string name="compose_trigger_title">Trigger between strategies (-A)</string>
+    <string name="compose_trigger_desc">t — timeout or reset, r — redirect, s — TLS error, c — connection error</string>
+    <string name="compose_automode_title">-L mode for groups</string>
+    <string name="compose_automode_desc">letters s, o, n separated by commas, added to every group; empty — don\'t add</string>
 </resources>

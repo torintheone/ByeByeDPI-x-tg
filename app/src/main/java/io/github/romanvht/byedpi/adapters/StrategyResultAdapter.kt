@@ -5,6 +5,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -20,13 +21,20 @@ import io.github.romanvht.byedpi.utility.ClipboardUtils
 
 class StrategyResultAdapter(
     private val context: Context,
-    private val onApply: (String) -> Unit
+    private val onApply: (String) -> Unit,
+    private val onSelectionChanged: (Int) -> Unit = {},
 ) : RecyclerView.Adapter<StrategyResultAdapter.StrategyViewHolder>() {
 
     private var isTesting = false
     private val strategies = mutableListOf<StrategyResult>()
 
+    /** Режим выбора стратегий для сборки auto-команды. Ключ — текст команды. */
+    var selectionMode = false
+        private set
+    private val selected = mutableSetOf<String>()
+
     class StrategyViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val selectCheckBox: CheckBox = view.findViewById(R.id.selectCheckBox)
         val commandTextView: TextView = view.findViewById(R.id.commandTextView)
         val progressLayout: LinearLayout = view.findViewById(R.id.progressLayout)
         val progressBar: ProgressBar = view.findViewById(R.id.progressBar)
@@ -44,8 +52,13 @@ class StrategyResultAdapter(
         holder.commandTextView.setOnClickListener {
             val position = holder.bindingAdapterPosition
             if (position != RecyclerView.NO_POSITION) {
-                showCommandMenu(strategies[position].command)
+                if (selectionMode) toggle(position) else showCommandMenu(strategies[position].command)
             }
+        }
+
+        holder.itemView.setOnClickListener {
+            val position = holder.bindingAdapterPosition
+            if (selectionMode && position != RecyclerView.NO_POSITION) toggle(position)
         }
 
         holder.expandButton.setOnClickListener {
@@ -64,6 +77,8 @@ class StrategyResultAdapter(
         val strategy = strategies[position]
 
         holder.commandTextView.text = strategy.command
+        holder.selectCheckBox.isVisible = selectionMode
+        holder.selectCheckBox.isChecked = strategy.command in selected
 
         if (strategy.totalRequests > 0) {
             holder.progressLayout.visibility = View.VISIBLE
@@ -143,6 +158,36 @@ class StrategyResultAdapter(
             }
         }
     }
+
+    private fun toggle(position: Int) {
+        val command = strategies[position].command
+        if (!selected.remove(command)) selected.add(command)
+        notifyItemChanged(position)
+        onSelectionChanged(selected.size)
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun setSelectionMode(enabled: Boolean) {
+        if (selectionMode == enabled) return
+        selectionMode = enabled
+        selected.clear()
+        notifyDataSetChanged()
+        onSelectionChanged(0)
+    }
+
+    /** Отмечает лучшие завершённые стратегии с ненулевым результатом. */
+    @SuppressLint("NotifyDataSetChanged")
+    fun selectBest(count: Int) {
+        selected.clear()
+        strategies.filter { it.isCompleted && it.successCount > 0 }
+            .take(count)
+            .forEach { selected.add(it.command) }
+        notifyDataSetChanged()
+        onSelectionChanged(selected.size)
+    }
+
+    /** Выбранные стратегии в порядке показа, то есть по успешности. */
+    fun selectedStrategies(): List<StrategyResult> = strategies.filter { it.command in selected }
 
     override fun getItemCount(): Int {
         return strategies.size

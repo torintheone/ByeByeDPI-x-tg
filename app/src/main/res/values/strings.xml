@@ -361,4 +361,36 @@
     <string name="tg_ws_logs_shared">Логи сохранены: %1$s</string>
     <string name="tg_ws_logs_share_failed">Не удалось подготовить логи для отправки</string>
     <string name="settings_screen_failed">Не удалось открыть этот экран настроек</string>
+
+    <!-- Сборка auto-команды из результатов теста -->
+    <string name="compose_start">Собрать в одну команду</string>
+    <string name="compose_select_best">Выбрать лучшие</string>
+    <string name="compose_cancel">Отменить выбор</string>
+    <string name="compose_button">Собрать (%1$d)</string>
+    <string name="compose_select_hint">Отметьте стратегии для сборки</string>
+    <string name="compose_no_results">Нет завершённых результатов теста</string>
+    <string name="compose_title">Сборка auto-команды</string>
+    <string name="compose_order_hint">Порядок строк = порядок групп. Перетаскивайте за ручку или жмите стрелку. Кнопка справа ограничивает стратегию доменами сервиса.</string>
+    <string name="compose_drag">Перетащить</string>
+    <string name="compose_move_up">Выше</string>
+    <string name="compose_target_all">Все</string>
+    <string name="compose_target_youtube">YouTube</string>
+    <string name="compose_target_instagram">Instagram</string>
+    <string name="compose_score">%1$d%% · %2$d/%3$d</string>
+    <string name="compose_info">Стратегий: %1$d · групп: %2$d из %3$d</string>
+    <string name="compose_warn_conflict">%1$s задан по-разному: оставлено %2$s, отброшено %3$s</string>
+    <string name="compose_warn_strategies">Стратегий больше %1$d: первые загрузки сайтов будут медленнее</string>
+    <string name="compose_warn_unknown">Неизвестный аргумент: %1$s</string>
+    <string name="compose_warn_own_hosts">У группы %1$d свой -H, домены сервиса к ней не добавлены</string>
+    <string name="compose_err_groups">Групп %1$d, а ядро поддерживает не больше %2$d. Уберите часть стратегий</string>
+    <string name="compose_err_setting">Неверная настройка сборки %1$s: «%2$s»</string>
+    <string name="compose_err_empty">Не выбрано ни одной стратегии</string>
+    <string name="compose_apply_restart">Применить и перезапустить</string>
+    <string name="compose_category">Сборка auto-команды</string>
+    <string name="compose_timeout_title">Таймаут -T, секунды</string>
+    <string name="compose_timeout_desc">добавляется, если в стратегиях нет своего -T; пусто — не добавлять</string>
+    <string name="compose_trigger_title">Триггер между стратегиями (-A)</string>
+    <string name="compose_trigger_desc">t — таймаут или сброс, r — редирект, s — ошибка TLS, c — ошибка соединения</string>
+    <string name="compose_automode_title">Режим -L для групп</string>
+    <string name="compose_automode_desc">буквы s, o, n через запятую, добавляется в каждую группу; пусто — не добавлять</string>
 </resources>

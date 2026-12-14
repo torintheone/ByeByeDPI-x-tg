@@ -2,6 +2,23 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_compose"
+        android:icon="@drawable/ic_merge"
+        android:title="@string/compose_start"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_select_best"
+        android:icon="@drawable/ic_check"
+        android:title="@string/compose_select_best"
+        android:visible="false"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_compose_cancel"
+        android:icon="@drawable/ic_close"
+        android:title="@string/compose_cancel"
+        android:visible="false"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_copy_log"
         android:icon="@drawable/baseline_content_copy_24"
         android:title="@string/test_log_copy"
