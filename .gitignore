@@ -35,6 +35,8 @@ app/src/main/jniLibs/
 # Signing secrets (never commit)
 *.jks
 *.keystore
+# Публичный тестовый ключ debug-сборки (.dev-пакет), не секрет
+!app/dev-debug.keystore
 keystore.properties
 signing.properties
 

@@ -73,6 +73,15 @@ android {
     }
 
     signingConfigs {
+        // Отдельный постоянный тестовый ключ для debug: сборка ставится рядом с релизом
+        // (другой applicationId) и обновляется поверх себя из любой машины.
+        // Ключ публичный, им подписывается только .dev-пакет.
+        create("dev") {
+            storeFile = file("dev-debug.keystore")
+            storePassword = "android"
+            keyAlias = "dev"
+            keyPassword = "android"
+        }
         create("release") {
             if (releaseSigningReady) {
                 storeFile = releaseKeystoreFile
@@ -96,6 +105,9 @@ android {
             }
         }
         debug {
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            signingConfig = signingConfigs.getByName("dev")
             buildConfigField("String", "VERSION_NAME",  "\"${defaultConfig.versionName}-debug\"")
         }
     }
