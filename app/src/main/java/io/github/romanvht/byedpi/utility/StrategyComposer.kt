@@ -307,16 +307,24 @@ object StrategyComposer {
         val groupCount = countGroups(groups)
         if (groupCount > MAX_GROUPS) errors.add(Issue.TooManyGroups(groupCount))
 
-        val command = buildString {
-            globals.values.forEach { append(render(it)) }
-            groups.forEach { group ->
-                group.trigger?.let { append(render('A', it)) }
-                group.opts.forEach { append(render(it)) }
-            }
-        }.trim()
+        val command = render(globals.values, groups)
 
         return Result(command, groupCount, totalStrategies, warnings.distinct(), errors)
     }
+
+    /** Команда из разобранных частей: глобальные опции, затем группы. */
+    fun render(globals: Collection<Opt>, groups: List<Group>): String = buildString {
+        globals.forEach { append(render(it)) }
+        groups.forEach { group ->
+            group.trigger?.let { append(render('A', it)) }
+            group.opts.forEach { append(render(it)) }
+        }
+    }.trim()
+
+    fun render(parsed: Parsed): String = render(parsed.globals, parsed.groups)
+
+    /** Каноническая запись стратегии: для сравнения и дедупликации. */
+    fun normalize(strategy: String, sni: String = "google.com"): String = render(parse(strategy, sni))
 
     /** Сколько групп создаст ядро, включая ту, что оно добавляет само, если все группы ограничены. */
     fun countGroups(groups: List<Group>): Int {

@@ -393,4 +393,26 @@
     <string name="compose_trigger_desc">t — таймаут или сброс, r — редирект, s — ошибка TLS, c — ошибка соединения</string>
     <string name="compose_automode_title">Режим -L для групп</string>
     <string name="compose_automode_desc">буквы s, o, n через запятую, добавляется в каждую группу; пусто — не добавлять</string>
+
+    <!-- Поиск новых стратегий -->
+    <string name="search_start">Найти стратегии</string>
+    <string name="search_title">Поиск новых стратегий</string>
+    <string name="search_warning">Пока идёт поиск, VPN или прокси будет остановлен: тестер запускает своё ядро в том же процессе. После поиска включите сервис заново.\n\nРезультаты прошлой проверки заменятся найденными. Затравка — %1$d лучших стратегий из неё, к ним будут добавлены мутации: не больше %2$d проверок, не дольше %3$d мин.</string>
+    <string name="search_profile">Набор сайтов</string>
+    <string name="search_profile_lists">Текущие списки доменов</string>
+    <string name="search_profile_youtube">YouTube</string>
+    <string name="search_profile_social">Соцсети (Instagram и др.)</string>
+    <string name="search_begin">Начать поиск</string>
+    <string name="search_no_seeds">Нет стратегий с успешными запросами. Сначала выполните обычную проверку</string>
+    <string name="search_progress_seeds">Поиск: проверка затравки · %1$d из ~%2$d</string>
+    <string name="search_progress">Поиск: поколение %1$d из %2$d · %3$d из ~%4$d</string>
+    <string name="search_category">Поиск стратегий</string>
+    <string name="search_generations_title">Поколений</string>
+    <string name="search_generations_desc">сколько раз мутировать лучшие стратегии</string>
+    <string name="search_mutations_title">Мутаций на стратегию</string>
+    <string name="search_mutations_desc">сколько вариантов получает каждая отобранная стратегия</string>
+    <string name="search_keep_title">Размер отбора</string>
+    <string name="search_keep_desc">сколько лучших берётся затравкой и переходит в следующее поколение</string>
+    <string name="search_time_title">Лимит времени, минут</string>
+    <string name="search_time_desc">поиск остановится и сохранит найденное</string>
 </resources>

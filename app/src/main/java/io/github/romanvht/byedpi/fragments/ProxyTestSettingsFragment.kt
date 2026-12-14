@@ -29,6 +29,15 @@ class ProxyTestSettingsFragment : PreferenceFragmentCompat() {
         setEditTestPreferenceListenerInt("byedpi_proxytest_timeout", 1, 15)
         setEditTestPreferenceListenerInt("byedpi_proxytest_limit", 1, 50)
 
+        setupNumberSummary("byedpi_search_generations", R.string.search_generations_desc)
+        setupNumberSummary("byedpi_search_mutations", R.string.search_mutations_desc)
+        setupNumberSummary("byedpi_search_keep", R.string.search_keep_desc)
+        setupNumberSummary("byedpi_search_time", R.string.search_time_desc)
+        setEditTestPreferenceListenerInt("byedpi_search_generations", 1, 10)
+        setEditTestPreferenceListenerInt("byedpi_search_mutations", 1, 20)
+        setEditTestPreferenceListenerInt("byedpi_search_keep", 1, 10)
+        setEditTestPreferenceListenerInt("byedpi_search_time", 1, 180)
+
         setEditTestPreferenceListenerDomain("byedpi_proxytest_sni")
 
         updatePreferences()

@@ -88,4 +88,37 @@
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:title="@string/search_category"
+        app:iconSpaceReserved="false">
+
+        <EditTextPreference
+            android:key="byedpi_search_generations"
+            android:title="@string/search_generations_title"
+            android:inputType="number"
+            android:defaultValue="3"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:key="byedpi_search_mutations"
+            android:title="@string/search_mutations_title"
+            android:inputType="number"
+            android:defaultValue="6"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:key="byedpi_search_keep"
+            android:title="@string/search_keep_title"
+            android:inputType="number"
+            android:defaultValue="5"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:key="byedpi_search_time"
+            android:title="@string/search_time_title"
+            android:inputType="number"
+            android:defaultValue="20"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
 </PreferenceScreen>

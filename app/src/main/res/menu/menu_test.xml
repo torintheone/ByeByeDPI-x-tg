@@ -7,6 +7,11 @@
         android:title="@string/compose_start"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_search"
+        android:icon="@drawable/ic_autorenew"
+        android:title="@string/search_start"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_select_best"
         android:icon="@drawable/ic_check"
         android:title="@string/compose_select_best"

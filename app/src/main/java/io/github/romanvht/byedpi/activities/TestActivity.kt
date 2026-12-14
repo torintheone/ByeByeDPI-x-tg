@@ -8,7 +8,12 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.ScrollView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.edit
@@ -22,6 +27,7 @@ import io.github.romanvht.byedpi.R
 import io.github.romanvht.byedpi.adapters.StrategyResultAdapter
 import io.github.romanvht.byedpi.data.AppStatus
 import io.github.romanvht.byedpi.data.Mode
+import io.github.romanvht.byedpi.data.SearchRequest
 import io.github.romanvht.byedpi.data.StrategyResult
 import io.github.romanvht.byedpi.data.TestState
 import io.github.romanvht.byedpi.ewenloy.tgws.EwenloyTgWsServiceExtension
@@ -32,6 +38,9 @@ import io.github.romanvht.byedpi.services.TestService
 import io.github.romanvht.byedpi.services.appStatus
 import io.github.romanvht.byedpi.utility.HistoryUtils
 import io.github.romanvht.byedpi.utility.StrategyComposer
+import io.github.romanvht.byedpi.utility.StrategyMutator
+import io.github.romanvht.byedpi.utility.StrategySearch
+import io.github.romanvht.byedpi.utility.getIntStringNotNull
 import io.github.romanvht.byedpi.utility.getPreferences
 import io.github.romanvht.byedpi.utility.mode
 import kotlinx.coroutines.Dispatchers
@@ -132,6 +141,7 @@ class TestActivity : BaseActivity() {
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val selecting = strategyAdapter.selectionMode
         menu.findItem(R.id.action_compose)?.isVisible = !selecting
+        menu.findItem(R.id.action_search)?.isVisible = !selecting
         menu.findItem(R.id.action_select_best)?.isVisible = selecting
         menu.findItem(R.id.action_compose_cancel)?.isVisible = selecting
         menu.findItem(R.id.action_copy_log)?.isVisible = !selecting
@@ -150,6 +160,14 @@ class TestActivity : BaseActivity() {
                         setSelectionMode(true)
                         Toast.makeText(this, R.string.compose_select_hint, Toast.LENGTH_SHORT).show()
                     }
+                }
+                true
+            }
+            R.id.action_search -> {
+                if (isTesting) {
+                    Toast.makeText(this, R.string.test_unavailable, Toast.LENGTH_SHORT).show()
+                } else {
+                    showSearchDialog()
                 }
                 true
             }
@@ -209,6 +227,66 @@ class TestActivity : BaseActivity() {
         }.show()
     }
 
+    private fun showSearchDialog() {
+        val config = StrategySearch.Config(
+            generations = prefs.getIntStringNotNull("byedpi_search_generations", 3).coerceIn(1, 10),
+            mutationsPerParent = prefs.getIntStringNotNull("byedpi_search_mutations", 6).coerceIn(1, 20),
+            keep = prefs.getIntStringNotNull("byedpi_search_keep", 5).coerceIn(1, 10),
+            timeLimitMs = prefs.getIntStringNotNull("byedpi_search_time", 20).coerceIn(1, 180) * 60_000L,
+        )
+        // Затравка — лучшие стратегии последней проверки, где был хоть один успешный запрос
+        val seeds = strategies
+            .filter { it.isCompleted && it.successCount > 0 }
+            .sortedWith(compareByDescending<StrategyResult> { it.successPercentage }.thenByDescending { it.successCount })
+            .take(config.keep)
+            .map { it.command }
+        if (seeds.isEmpty()) {
+            Toast.makeText(this, R.string.search_no_seeds, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val profiles = listOf(
+            SearchRequest.PROFILE_LISTS to R.string.search_profile_lists,
+            SearchRequest.PROFILE_YOUTUBE to R.string.search_profile_youtube,
+            SearchRequest.PROFILE_SOCIAL to R.string.search_profile_social,
+        )
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        val planned = StrategySearch(config, StrategyMutator(kotlin.random.Random(0))).plannedEvaluations(seeds.size)
+        val group = RadioGroup(this)
+        profiles.forEachIndexed { index, (_, title) ->
+            group.addView(RadioButton(this).apply {
+                id = View.generateViewId()
+                text = getString(title)
+                isChecked = index == 0
+            })
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padding, padding / 2, padding, 0)
+            addView(TextView(this@TestActivity).apply {
+                text = getString(R.string.search_warning, seeds.size, planned,
+                    (config.timeLimitMs / 60_000L).toInt())
+            })
+            addView(TextView(this@TestActivity).apply {
+                text = getString(R.string.search_profile)
+                setPadding(0, padding / 2, 0, 0)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+            addView(group)
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.search_title)
+            .setView(ScrollView(this).apply { addView(content) })
+            .setPositiveButton(R.string.search_begin) { _, _ ->
+                val checked = (0 until group.childCount).indexOfFirst { (group.getChildAt(it) as RadioButton).isChecked }
+                val profile = profiles.getOrNull(checked)?.first ?: SearchRequest.PROFILE_LISTS
+                TestService.startSearch(this, SearchRequest(seeds, profile, config))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun renderState(state: TestState) {
         if (state.isRunning && strategyAdapter.selectionMode) setSelectionMode(false)
         updateStartStopButton()
@@ -217,6 +295,10 @@ class TestActivity : BaseActivity() {
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         progressTextView.text = when {
+            state.isRunning && state.isSearch && state.searchGeneration == 0 ->
+                getString(R.string.search_progress_seeds, state.currentStrategy, state.searchPlanned)
+            state.isRunning && state.isSearch -> getString(R.string.search_progress,
+                state.searchGeneration, state.searchGenerations, state.currentStrategy, state.searchPlanned)
             state.isRunning && state.currentStrategy > 0 -> getString(R.string.test_process, state.currentStrategy, state.strategies.size)
             state.isRunning -> ""
             state.failed || state.wasInterrupted -> getString(R.string.test_proxy_error)

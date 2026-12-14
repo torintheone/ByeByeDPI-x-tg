@@ -30,6 +30,7 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
+import kotlin.random.Random
 
 class TestService : Service() {
 
@@ -44,10 +45,22 @@ class TestService : Service() {
         val isRunning: Boolean
             get() = state.value.isRunning
 
-        fun start(context: Context) {
+        /** Запрос на поиск стратегий. Сервис в том же процессе, поэтому без Intent extras. */
+        private var pendingSearch: SearchRequest? = null
+
+        fun start(context: Context) = start(context, null)
+
+        /**
+         * Поиск новых стратегий мутацией [SearchRequest.seeds].
+         * VPN/прокси на время поиска останавливается, как и при обычной проверке.
+         */
+        fun startSearch(context: Context, request: SearchRequest) = start(context, request)
+
+        private fun start(context: Context, search: SearchRequest?) {
             if (isRunning) return
             ServiceManager.refresh(context)
             val previous = state.value
+            pendingSearch = search
             mutableState.value = previous.copy(
                 runId = previous.runId + 1,
                 isRunning = true,
@@ -55,6 +68,9 @@ class TestService : Service() {
                 currentStrategy = 0,
                 failed = false,
                 wasInterrupted = false,
+                searchGeneration = if (search != null) 0 else -1,
+                searchGenerations = search?.config?.generations ?: 0,
+                searchPlanned = 0,
             )
             try {
                 ContextCompat.startForegroundService(context, Intent(context, TestService::class.java).setAction(START_ACTION))
@@ -159,7 +175,9 @@ class TestService : Service() {
     }
 
     private fun startTesting() {
-        val previous = state.value.copy(isRunning = false, isStopping = false)
+        val previous = state.value.copy(isRunning = false, isStopping = false, searchGeneration = -1)
+        val search = pendingSearch
+        pendingSearch = null
         testJob = scope.launch(start = CoroutineStart.LAZY) {
             val testingJob = coroutineContext.job
             var settings: TestSettings? = null
@@ -180,17 +198,43 @@ class TestService : Service() {
                 if (state.value.isStopping) {
                     throw CancellationException("Proxy test stopped")
                 }
-                val options = withContext(Dispatchers.IO) { loadSettings() }
+                val options = withContext(Dispatchers.IO) { loadSettings(search?.profile) }
                 settings = options
                 if (options.sites.isEmpty()) {
                     Toast.makeText(this@TestService, R.string.test_settings_domain_empty, Toast.LENGTH_LONG).show()
                     return@launch
                 }
-                strategies.addAll(options.commands.map { StrategyResult(command = it) })
+                if (search == null) strategies.addAll(options.commands.map { StrategyResult(command = it) })
                 prepared = true
                 getPreferences().edit(commit = true) { putBoolean("is_test_running", true) }
                 publish(strategies, 0)
                 ServiceManager.waitStop()
+
+                if (search != null) {
+                    val engine = StrategySearch(
+                        search.config,
+                        StrategyMutator(Random(System.nanoTime()), getPreferences().getStringNotNull("byedpi_proxytest_sni", "google.com")),
+                    )
+                    mutableState.value = state.value.copy(searchPlanned = engine.plannedEvaluations(search.seeds.size))
+                    val outcome = engine.run(
+                        search.seeds,
+                        evaluate = { command, _ ->
+                            val strategy = StrategyResult(command = command)
+                            strategies.add(strategy)
+                            currentStrategy = strategy
+                            runCandidate(strategy, strategies, strategies.size, options)
+                            currentStrategy = null
+                            delay(options.delaySec * 500L)
+                            if (strategy.totalRequests > 0) strategy.successCount.toDouble() / strategy.totalRequests else 0.0
+                        },
+                        onGeneration = { generation ->
+                            mutableState.value = state.value.copy(searchGeneration = generation)
+                        },
+                    )
+                    Log.i(TAG, "Strategy search finished: ${outcome.reason}, checked ${outcome.evaluated.size}")
+                    return@launch
+                }
+
                 val configurations = withContext(Dispatchers.IO) {
                     options.commands.map { command ->
                         runCatching { testConfiguration(this@TestService, command, options.host, options.port) }
@@ -252,6 +296,27 @@ class TestService : Service() {
             }
         }
         testJob?.start()
+    }
+
+    /** Проверка одной стратегии-кандидата при поиске. [number] — её номер для прогресса. */
+    private suspend fun runCandidate(
+        strategy: StrategyResult,
+        strategies: List<StrategyResult>,
+        number: Int,
+        options: TestSettings,
+    ) {
+        strategy.totalRequests = options.sites.size * options.requestsCount
+        publish(strategies, number)
+        val configuration = withContext(Dispatchers.IO) {
+            runCatching { testConfiguration(this@TestService, strategy.command, options.host, options.port) }.getOrNull()
+        }
+        if (configuration == null || !checkStrategy(strategy, strategies, configuration, options)) {
+            resetStrategyResult(strategy, options)
+        }
+        strategy.isCompleted = true
+        publish(strategies)
+        saveResults(strategies)
+        stopEngine()
     }
 
     private suspend fun checkStrategy(
@@ -333,7 +398,19 @@ class TestService : Service() {
         }
     }
 
-    private fun loadSettings(): TestSettings {
+    /** Сайты профиля поиска: файлы из assets. null или "lists" — активные списки доменов. */
+    private fun profileSites(profile: String?): List<String>? {
+        val files = when (profile) {
+            SearchRequest.PROFILE_YOUTUBE -> listOf("proxytest_youtube.sites", "proxytest_googlevideo.sites")
+            SearchRequest.PROFILE_SOCIAL -> listOf("proxytest_social.sites")
+            else -> return null
+        }
+        return files.flatMap { file ->
+            assets.open(file).bufferedReader().use { it.readLines() }
+        }.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.distinct()
+    }
+
+    private fun loadSettings(profile: String? = null): TestSettings {
         val prefs = getPreferences()
         val userCommands = prefs.getBoolean("byedpi_proxytest_usercommands", false)
         val sniValue = prefs.getStringNotNull("byedpi_proxytest_sni", "google.com")
@@ -347,7 +424,8 @@ class TestService : Service() {
         val requestTimeout = prefs.getLongStringNotNull("byedpi_proxytest_timeout", 5).coerceAtLeast(1)
         val requestLimit = prefs.getIntStringNotNull("byedpi_proxytest_limit", 20).coerceAtLeast(1)
         DomainListUtils.syncLists(this)
-        return TestSettings(DomainListUtils.getActiveDomains(this).toList(), commands, host, port,
+        val sites = profileSites(profile) ?: DomainListUtils.getActiveDomains(this).toList()
+        return TestSettings(sites, commands, host, port,
             delaySec, requestsCount, requestTimeout, requestLimit)
     }
 
@@ -390,11 +468,12 @@ class TestService : Service() {
 
     private fun notification(): Notification {
         val value = state.value
+        val total = if (value.isSearch) maxOf(value.searchPlanned, value.strategies.size) else value.strategies.size
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.title_test))
-            .setContentText(getString(R.string.test_process, value.currentStrategy, value.strategies.size))
-            .setProgress(value.strategies.size, value.strategies.count { it.isCompleted }, value.currentStrategy == 0)
+            .setContentText(getString(R.string.test_process, value.currentStrategy, total))
+            .setProgress(total, value.strategies.count { it.isCompleted }, value.currentStrategy == 0)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)

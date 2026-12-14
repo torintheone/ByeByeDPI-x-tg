@@ -281,4 +281,26 @@
     <string name="compose_trigger_desc">t — timeout or reset, r — redirect, s — TLS error, c — connection error</string>
     <string name="compose_automode_title">-L mode for groups</string>
     <string name="compose_automode_desc">letters s, o, n separated by commas, added to every group; empty — don\'t add</string>
+
+    <!-- Strategy search -->
+    <string name="search_start">Find strategies</string>
+    <string name="search_title">Search for new strategies</string>
+    <string name="search_warning">VPN or proxy will be stopped during the search: the tester runs its own engine in the same process. Turn the service back on afterwards.\n\nThe previous test results will be replaced with the search results. Seeds are the %1$d best strategies from them, mutated: at most %2$d checks, no longer than %3$d min.</string>
+    <string name="search_profile">Sites</string>
+    <string name="search_profile_lists">Current domain lists</string>
+    <string name="search_profile_youtube">YouTube</string>
+    <string name="search_profile_social">Social networks (Instagram etc.)</string>
+    <string name="search_begin">Start search</string>
+    <string name="search_no_seeds">No strategies with successful requests. Run a regular test first</string>
+    <string name="search_progress_seeds">Search: checking seeds · %1$d of ~%2$d</string>
+    <string name="search_progress">Search: generation %1$d of %2$d · %3$d of ~%4$d</string>
+    <string name="search_category">Strategy search</string>
+    <string name="search_generations_title">Generations</string>
+    <string name="search_generations_desc">how many times the best strategies are mutated</string>
+    <string name="search_mutations_title">Mutations per strategy</string>
+    <string name="search_mutations_desc">how many variants each selected strategy gets</string>
+    <string name="search_keep_title">Selection size</string>
+    <string name="search_keep_desc">how many best strategies are seeds and pass to the next generation</string>
+    <string name="search_time_title">Time limit, minutes</string>
+    <string name="search_time_desc">the search stops and keeps what it found</string>
 </resources>
